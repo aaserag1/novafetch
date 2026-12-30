@@ -46,6 +46,9 @@ app.*.map.json
 .venv/
 **/.venv/
 **/__pycache__/
+windows_desktop/build/
+windows_desktop/dist/
+windows_desktop/*.spec
 *.part
 NovaFetch-*.exe
 NovaFetch-*.zip
