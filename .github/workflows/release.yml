@@ -19,7 +19,7 @@ permissions:
 jobs:
   test_and_android:
     name: Analyze, Test & Build Android APK
-    runs-on: ubuntu-latest
+    runs-on: luxor-ubuntu-medium-4c-8g
     steps:
       - uses: actions/checkout@v4
 
@@ -32,6 +32,9 @@ jobs:
         with:
           channel: stable
           cache: true
+
+      - name: Check Windows Python app syntax
+        run: python3 -m py_compile windows_desktop/app.py
 
       - name: Install dependencies
         run: flutter pub get
@@ -53,79 +56,16 @@ jobs:
           name: novafetch-android
           path: NovaFetch-Android.apk
 
-  build_windows:
-    name: Build Windows EXE & Installer
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          cache: true
-
-      - name: Install dependencies
-        run: flutter pub get
-
-      - name: Build Windows Release
-        run: flutter build windows --release
-
-      - name: Bundle yt-dlp.exe and ffmpeg.exe
-        shell: pwsh
-        run: |
-          $releaseDir = "build\windows\x64\runner\Release"
-          $enginesDir = Join-Path $releaseDir "engines"
-          New-Item -ItemType Directory -Force -Path $enginesDir | Out-Null
-
-          Write-Host "Downloading latest yt-dlp.exe..."
-          Invoke-WebRequest -Uri "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe" -OutFile (Join-Path $enginesDir "yt-dlp.exe")
-
-          Write-Host "Downloading ffmpeg essentials..."
-          $ffZip = "$env:TEMP\ffmpeg.zip"
-          $ffExtract = "$env:TEMP\ffmpeg_extract"
-          Invoke-WebRequest -Uri "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip" -OutFile $ffZip
-          Expand-Archive -Path $ffZip -DestinationPath $ffExtract -Force
-          $ffmpegExe = Get-ChildItem -Path $ffExtract -Recurse -Filter "ffmpeg.exe" | Select-Object -First 1
-          Copy-Item $ffmpegExe.FullName -Destination (Join-Path $enginesDir "ffmpeg.exe") -Force
-
-      - name: Create Portable ZIP
-        shell: pwsh
-        run: |
-          Compress-Archive -Path "build\windows\x64\runner\Release\*" -DestinationPath "NovaFetch-Windows-Portable.zip" -Force
-
-      - name: Build Inno Setup Installer (.exe)
-        shell: pwsh
-        run: |
-          $iscc = Get-Command iscc -ErrorAction SilentlyContinue
-          if (-not $iscc) {
-            $defaultPath = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
-            if (-not (Test-Path $defaultPath)) {
-              choco install innosetup -y --no-progress
-            }
-            $isccPath = $defaultPath
-          } else {
-            $isccPath = $iscc.Source
-          }
-          & $isccPath "packaging\windows\novafetch.iss"
-          Copy-Item "build\installer\NovaFetch-Setup.exe" "NovaFetch-Setup.exe" -Force
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: novafetch-windows
-          path: |
-            NovaFetch-Setup.exe
-            NovaFetch-Windows-Portable.zip
-
   publish_release:
-    name: Publish GitHub Release
-    needs: [test_and_android, build_windows]
+    name: Publish Android Release to GitHub
+    needs: [test_and_android]
     if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.release_tag != '')
-    runs-on: ubuntu-latest
+    runs-on: luxor-ubuntu-medium-4c-8g
     steps:
       - uses: actions/download-artifact@v4
         with:
+          name: novafetch-android
           path: release-assets
-          merge-multiple: true
 
       - name: Create Release
         uses: softprops/action-gh-release@v2
@@ -133,6 +73,4 @@ jobs:
           tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || inputs.release_tag }}
           generate_release_notes: true
           files: |
-            release-assets/NovaFetch-Setup.exe
-            release-assets/NovaFetch-Windows-Portable.zip
             release-assets/NovaFetch-Android.apk
