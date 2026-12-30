@@ -1,0 +1,9 @@
+{
+    "name":  "com.dola.yt_downloader",
+    "description":  "YouTube Video Downloader Native Host (yt-dlp + ffmpeg)",
+    "path":  "D:\\yt-downloader-extension\\native-host\\host.bat",
+    "type":  "stdio",
+    "allowed_origins":  [
+                            "chrome-extension://dpenbdfhcghhncafehiklfonmgncmlpm/"
+                        ]
+}

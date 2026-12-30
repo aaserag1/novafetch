@@ -1,0 +1,49 @@
+{
+  "manifest_version": 3,
+  "name": "YouTube Downloader Pro",
+  "version": "1.0.0",
+  "description": "تحميل فيديوهات يوتيوب بأعلى جودة (4K / 1080p / MP3) باستخدام yt-dlp و FFmpeg مباشرة من المتصفح.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA0XxJ7VES47xip7pWQPanJSKjoQv+QWfB5jRwjcBjEuAdNIKTpUCpZm1gYNUunEQF6MdQxLNTck3fuZk9BfuASsFu6JZHJSGKnAEeYeSD0v1KC6F0l/MbyZ0hxDghYDg55iU6hoHEZaTpGjsUCDaWVAGL90/FWpSSpR2Pd3LnWt/hHjLw87JhY9mzjv1q4vocT8wGRIkh7qZOUJe4/yaZasIlSI8rtjVFxYGC2QsBEovazIKs+rzLYkX2lRSeFsm0sqnKUWoLghnPS+hT9dlk91cvAqhUddQzSJR0VSCQu9+QpKOXRvKAEHiowRoqQGsALhTGjQA0JBJ4U/5hBsD1WwIDAQAB",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "YouTube Downloader Pro",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": [
+    "tabs",
+    "nativeMessaging",
+    "storage",
+    "notifications"
+  ],
+  "host_permissions": [
+    "https://www.youtube.com/*",
+    "https://m.youtube.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.youtube.com/*",
+        "https://m.youtube.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "css": [
+        "content.css"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

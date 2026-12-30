@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YouTube Downloader Pro</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="brand">
+        <div class="logo-dot">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="#fff">
+            <path d="M12 3a1 1 0 0 1 1 1v9.59l2.3-2.3a1 1 0 1 1 1.4 1.42l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 1 1 1.4-1.42L11 13.59V4a1 1 0 0 1 1-1zm-7 14a1 1 0 0 1 1 1v1h12v-1a1 1 0 1 1 2 0v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z"/>
+          </svg>
+        </div>
+        <div>
+          <h1>YouTube Downloader Pro</h1>
+          <p class="subtitle">تحميل سريع حتى 4K و MP3</p>
+        </div>
+      </div>
+      <div class="host-status" id="hostStatus">
+        <span class="status-dot"></span>
+        <span id="hostStatusText">جاري الفحص...</span>
+      </div>
+    </header>
+
+    <!-- Setup Banner (hidden when connected) -->
+    <section class="setup-card hidden" id="setupCard">
+      <div class="setup-title">المشغل المحلي غير متصل بعد</div>
+      <p class="setup-desc">
+        شغّل ملف <code>native-host\install_host.bat</code> مرة واحدة لتفعيل تحميل 4K و 1080p والدمج التلقائي بالصوت.
+      </p>
+      <div class="setup-actions">
+        <button id="copyExtIdBtn" class="btn-secondary" type="button">نسخ ID الإضافة</button>
+        <button id="retryPingBtn" class="btn-primary-sm" type="button">إعادة الفحص</button>
+      </div>
+      <div class="setup-id" id="extIdLabel"></div>
+    </section>
+
+    <!-- Engine Info Bar -->
+    <section class="engine-bar hidden" id="engineBar">
+      <div class="engine-pills">
+        <span class="pill" id="ytdlpVerPill">yt-dlp</span>
+        <span class="pill" id="ffmpegPill">FFmpeg</span>
+      </div>
+      <button id="updateEngineBtn" class="link-btn" type="button" title="تحديث yt-dlp لأحدث إصدار">تحديث المحرك ↻</button>
+    </section>
+
+    <!-- URL Input -->
+    <section class="url-section">
+      <div class="url-box">
+        <input id="urlInput" type="url" dir="ltr" placeholder="https://www.youtube.com/watch?v=..." />
+        <button id="fetchBtn" class="btn-fetch" type="button">جلب</button>
+      </div>
+    </section>
+
+    <!-- Video Preview -->
+    <section class="video-card hidden" id="videoCard">
+      <img id="videoThumb" class="video-thumb" alt="صورة الفيديو" />
+      <div class="video-meta">
+        <div id="videoTitle" class="video-title"></div>
+        <div class="video-sub">
+          <span id="videoChannel"></span>
+          <span id="videoDuration"></span>
+        </div>
+      </div>
+    </section>
+
+    <div id="infoError" class="inline-error hidden"></div>
+
+    <!-- Format & Quality Controls -->
+    <section class="controls-card">
+      <div class="format-tabs" id="formatTabs">
+        <button type="button" class="tab-btn active" data-format="mp4">فيديو MP4</button>
+        <button type="button" class="tab-btn" data-format="mp3">صوت MP3</button>
+        <button type="button" class="tab-btn" data-format="m4a">صوت M4A</button>
+      </div>
+
+      <div id="videoOptionsGroup">
+        <div class="field-row">
+          <label for="qualitySelect">الجودة:</label>
+          <select id="qualitySelect">
+            <option value="best">أعلى جودة متاحة (4K / 8K)</option>
+            <option value="2160">2160p (4K UHD)</option>
+            <option value="1440">1440p (2K QHD)</option>
+            <option value="1080" selected>1080p (Full HD)</option>
+            <option value="720">720p (HD)</option>
+            <option value="480">480p (SD)</option>
+            <option value="360">360p</option>
+          </select>
+        </div>
+
+        <div class="field-row">
+          <label for="subtitleSelect">الترجمة:</label>
+          <select id="subtitleSelect">
+            <option value="none">بدون ترجمة</option>
+            <option value="ar">العربية (ar)</option>
+            <option value="en">الإنجليزية (en)</option>
+            <option value="ar,en">العربية + الإنجليزية</option>
+          </select>
+        </div>
+      </div>
+
+      <label class="checkbox-row hidden" id="playlistRow">
+        <input type="checkbox" id="playlistCheckbox" />
+        <span>تحميل قائمة التشغيل (Playlist) بالكامل</span>
+      </label>
+
+      <div class="folder-row">
+        <div class="folder-info">
+          <span class="folder-label">مجلد الحفظ:</span>
+          <span id="folderPath" class="folder-path" dir="ltr">Downloads\YouTube</span>
+        </div>
+        <div class="folder-btns">
+          <button id="pickFolderBtn" class="btn-mini" type="button">تغيير</button>
+          <button id="openFolderBtn" class="btn-mini" type="button">فتح</button>
+        </div>
+      </div>
+
+      <button id="downloadBtn" class="btn-download" type="button">
+        <span>ابدأ التحميل الآن</span>
+      </button>
+    </section>
+
+    <!-- Active & Recent Downloads -->
+    <section class="queue-section">
+      <div class="queue-header">
+        <h2>التحميلات</h2>
+        <button id="clearDoneBtn" class="link-btn" type="button">مسح المكتمل</button>
+      </div>
+      <div id="jobsList" class="jobs-list">
+        <div class="empty-state">لا توجد تحميلات حالياً</div>
+      </div>
+    </section>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
