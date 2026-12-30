@@ -75,6 +75,8 @@ flutter build apk --release
 flutter build windows --release
 ```
 
+> **ملاحظة للبناء التلقائي عبر GitHub Actions:** يوجد ملف جاهز في [`packaging/github-workflows/release.yml`](packaging/github-workflows/release.yml) — انسخه إلى `.github/workflows/release.yml` من واجهة GitHub (أو بصلاحية `workflow`) ليقوم ببناء `NovaFetch-Setup.exe` و `NovaFetch-Windows-Portable.zip` و `NovaFetch-Android.apk` تلقائياً عند كل إصدار.
+
 ---
 
 ## 🤝 المساهمة (Contributing)
